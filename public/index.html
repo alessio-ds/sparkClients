@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Client activity</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="pulse" aria-hidden="true"></span>
+        <h1>Client activity</h1>
+      </div>
+      <div class="top-actions">
+        <span id="updated" class="updated">Connecting…</span>
+        <button id="refresh" class="button" type="button">Refresh</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="stats" id="stats" aria-label="Summary"></section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Connected now</h2>
+          <span id="connected-meta" class="muted"></span>
+        </div>
+        <div id="connected" class="chips"></div>
+        <p id="connected-empty" class="empty hidden">No established connections to the model port.</p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Clients</h2>
+          <span class="muted">completed requests · click a name to rename</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Client</th>
+                <th>Name</th>
+                <th class="num">Now</th>
+                <th class="num">1m</th>
+                <th class="num">15m</th>
+                <th class="num">1h</th>
+                <th class="num">24h</th>
+                <th>Last seen</th>
+                <th class="num">Status</th>
+              </tr>
+            </thead>
+            <tbody id="clients"></tbody>
+          </table>
+        </div>
+        <p id="clients-empty" class="empty hidden">No client requests seen yet.</p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Recent sessions</h2>
+          <span class="muted">newest first</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Client</th>
+                <th>Endpoint</th>
+                <th class="num">Status</th>
+              </tr>
+            </thead>
+            <tbody id="recent"></tbody>
+          </table>
+        </div>
+        <p id="recent-empty" class="empty hidden">No sessions yet.</p>
+      </section>
+
+      <p class="note">
+        Counts come from the model container’s access log, which records completed requests.
+        “Connected” is derived from established TCP connections to the model port, so a
+        keep-alive socket can show as connected while idle. Click a connected chip or client
+        name to rename that device; renames are saved on the server.
+      </p>
+    </main>
+
+    <div id="error-banner" class="banner hidden" role="status"></div>
+
+    <div id="token-overlay" class="overlay hidden">
+      <form id="token-form" class="token-card">
+        <h2>Access token</h2>
+        <p>
+          This dashboard is reachable outside localhost. Enter the token from
+          <code>ACCESS-TOKEN.txt</code>.
+        </p>
+        <input
+          id="token-input"
+          type="password"
+          autocomplete="current-password"
+          placeholder="Token"
+          required
+        />
+        <p id="token-error" class="error hidden">That token was not accepted.</p>
+        <div class="token-actions">
+          <button type="submit" class="button primary">Open dashboard</button>
+          <button id="token-clear" type="button" class="button ghost">Clear saved token</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="rename-overlay" class="overlay hidden">
+      <form id="rename-form" class="token-card rename-card">
+        <h2>Rename device</h2>
+        <p id="rename-target"></p>
+        <label class="rename-label" for="rename-input">Display name</label>
+        <input
+          id="rename-input"
+          type="text"
+          autocomplete="off"
+          maxlength="64"
+          placeholder="Device name"
+        />
+        <p class="rename-hint">Leave empty to use the detected name.</p>
+        <p id="rename-error" class="error hidden"></p>
+        <div class="token-actions">
+          <button type="submit" class="button primary">Save name</button>
+          <button id="rename-cancel" type="button" class="button ghost">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>

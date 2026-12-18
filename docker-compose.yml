@@ -1,0 +1,39 @@
+services:
+  sparkclients:
+    build: .
+    container_name: sparkClients
+    restart: always
+    network_mode: host
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      # Read the model container's json-file access log without the Docker socket.
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      # Tailscale LocalAPI for IP → device names.
+      - /run/tailscale:/run/tailscale:ro
+      # Dashboard device renames survive container recreates.
+      - sparkclients-data:/app/data
+    environment:
+      PORT: "5556"
+      BIND_HOST: "0.0.0.0"
+      SPARKCLIENTS_TOKEN: "${SPARKCLIENTS_TOKEN}"
+      MODEL_CONTAINER: "${MODEL_CONTAINER:-tensorfold}"
+      LLM_PORT: "${LLM_PORT:-8888}"
+      TAILSCALE_SOCKET: "/run/tailscale/tailscaled.sock"
+      DATA_FILE: "/app/data/names.json"
+      RETENTION_HOURS: "24"
+      BACKFILL_BYTES: "67108864"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:5556/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  sparkclients-data:

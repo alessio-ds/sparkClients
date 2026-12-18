@@ -1,0 +1,11 @@
+{
+  "name": "sparkclients",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Read-only client activity for a TensorFold model container",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  }
+}
